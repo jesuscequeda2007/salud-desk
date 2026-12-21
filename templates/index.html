@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="mb-0 fw-bold">Panel de Soporte Técnico</h3>
+        <small class="text-muted">Gestión de incidencias del área de sistemas</small>
+    </div>
+    <a href="{{ url_for('nuevo_ticket') }}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i> Reportar Falla
+    </a>
+</div>
+
+<!-- Tarjetas de resumen -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card card-stat shadow-sm bg-white border-start border-4 border-primary">
+            <div class="card-body">
+                <div class="text-muted small">Total Tickets</div>
+                <div class="fs-2 fw-bold text-primary">{{ totales.todos }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card card-stat shadow-sm bg-white border-start border-4 border-danger">
+            <div class="card-body">
+                <div class="text-muted small">Pendientes</div>
+                <div class="fs-2 fw-bold text-danger">{{ totales.pendiente }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card card-stat shadow-sm bg-white border-start border-4 border-warning">
+            <div class="card-body">
+                <div class="text-muted small">En revisión</div>
+                <div class="fs-2 fw-bold text-warning">{{ totales.revision }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card card-stat shadow-sm bg-white border-start border-4 border-success">
+            <div class="card-body">
+                <div class="text-muted small">Resueltos</div>
+                <div class="fs-2 fw-bold text-success">{{ totales.resuelto }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('index') }}" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Filtrar por estado</label>
+                <select name="estado" class="form-select">
+                    <option value="">Todos los estados</option>
+                    <option value="Pendiente" {% if estado_filtro == 'Pendiente' %}selected{% endif %}>Pendiente</option>
+                    <option value="En revisión" {% if estado_filtro == 'En revisión' %}selected{% endif %}>En revisión</option>
+                    <option value="Resuelto" {% if estado_filtro == 'Resuelto' %}selected{% endif %}>Resuelto</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Filtrar por prioridad</label>
+                <select name="prioridad" class="form-select">
+                    <option value="">Todas las prioridades</option>
+                    <option value="Alta" {% if prioridad_filtro == 'Alta' %}selected{% endif %}>Alta</option>
+                    <option value="Media" {% if prioridad_filtro == 'Media' %}selected{% endif %}>Media</option>
+                    <option value="Baja" {% if prioridad_filtro == 'Baja' %}selected{% endif %}>Baja</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-funnel me-1"></i> Filtrar
+                </button>
+                <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">Limpiar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tabla de tickets -->
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>Título</th>
+                    <th>Área</th>
+                    <th>Solicitante</th>
+                    <th>Prioridad</th>
+                    <th>Estado</th>
+                    <th>Fecha</th>
+                    <th class="text-end">Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ticket in tickets %}
+                <tr>
+                    <td class="text-muted fw-semibold">#{{ ticket.id }}</td>
+                    <td class="fw-semibold">{{ ticket.titulo }}</td>
+                    <td>{{ ticket.area_nombre }}</td>
+                    <td>{{ ticket.solicitante }}</td>
+                    <td>
+                        {% if ticket.prioridad == 'Alta' %}
+                            <span class="badge bg-danger">Alta</span>
+                        {% elif ticket.prioridad == 'Media' %}
+                            <span class="badge bg-warning text-dark">Media</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Baja</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if ticket.estado == 'Pendiente' %}
+                            <span class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle">Pendiente</span>
+                        {% elif ticket.estado == 'En revisión' %}
+                            <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle">En revisión</span>
+                        {% else %}
+                            <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle">Resuelto</span>
+                        {% endif %}
+                    </td>
+                    <td class="small text-muted">{{ ticket.fecha_creacion }}</td>
+                    <td class="text-end">
+                        <a href="{{ url_for('detalle_ticket', ticket_id=ticket.id) }}" class="btn btn-sm btn-outline-primary">
+                            Ver detalle
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-4">
+                        No hay tickets registrados con esos filtros.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

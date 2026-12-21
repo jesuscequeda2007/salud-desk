@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-7 col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h4 class="fw-bold mb-1 text-center">Crear cuenta</h4>
+                <p class="text-muted small text-center mb-4">
+                    Regístrate como solicitante para reportar incidencias en SaludDesk TI
+                </p>
+
+                <form method="POST" action="{{ url_for('registro') }}">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Nombres</label>
+                            <input type="text" name="nombres" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Apellidos</label>
+                            <input type="text" name="apellidos" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Tipo de documento</label>
+                            <select name="tipo_documento" class="form-select" required>
+                                <option value="" disabled selected>Selecciona una opción</option>
+                                {% for codigo, etiqueta in tipos_doc.items() %}
+                                    <option value="{{ codigo }}">{{ etiqueta }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Número de documento</label>
+                            <input type="text" name="numero_documento" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Correo electrónico</label>
+                        <input type="email" name="correo" class="form-control" placeholder="tu@saluddesk.com" required>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Área</label>
+                            <select name="area_id" class="form-select" required>
+                                <option value="" disabled selected>Selecciona tu área</option>
+                                {% for area in areas %}
+                                    <option value="{{ area.id }}">{{ area.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Contraseña</label>
+                            <input type="password" name="password" class="form-control" minlength="6" placeholder="Mínimo 6 caracteres" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                        Registrarse
+                    </button>
+                </form>
+
+                <p class="text-center small text-muted mt-3 mb-0">
+                    ¿Ya tienes cuenta?
+                    <a href="{{ url_for('login') }}" class="text-decoration-none">Inicia sesión</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

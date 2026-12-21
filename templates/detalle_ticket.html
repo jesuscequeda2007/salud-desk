@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0">Ticket #{{ ticket.id }} — {{ ticket.titulo }}</h4>
+    <a href="{{ url_for('index') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> Volver al panel
+    </a>
+</div>
+
+<div class="row g-4">
+    <!-- Columna izquierda: información y notas -->
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="badge bg-light text-dark border"><i class="bi bi-building me-1"></i>{{ ticket.area_nombre }}</span>
+                    <span class="badge bg-light text-dark border"><i class="bi bi-person me-1"></i>{{ ticket.solicitante }}</span>
+                    {% if ticket.prioridad == 'Alta' %}
+                        <span class="badge bg-danger">Prioridad: Alta</span>
+                    {% elif ticket.prioridad == 'Media' %}
+                        <span class="badge bg-warning text-dark">Prioridad: Media</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Prioridad: Baja</span>
+                    {% endif %}
+                </div>
+
+                <h6 class="text-muted text-uppercase small fw-bold">Descripción</h6>
+                <p class="mb-3">{{ ticket.descripcion }}</p>
+
+                <div class="row text-muted small border-top pt-3">
+                    <div class="col-sm-6"><strong>Creado:</strong> {{ ticket.fecha_creacion }}</div>
+                    <div class="col-sm-6">
+                        <strong>Cerrado:</strong> {{ ticket.fecha_cierre if ticket.fecha_cierre else 'Aún abierto' }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Seguimiento / Notas técnicas -->
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3">
+                <h6 class="mb-0 fw-bold"><i class="bi bi-journal-text me-1"></i> Notas de soporte técnico</h6>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('agregar_nota', ticket_id=ticket.id) }}" class="mb-4">
+                    <div class="input-group">
+                        <input type="text" name="comentario" class="form-control" placeholder="Escribe una actualización o solución aplicada..." required>
+                        <button type="submit" class="btn btn-primary">Agregar nota</button>
+                    </div>
+                </form>
+
+                {% for nota in notas %}
+                    <div class="border-start border-3 border-primary ps-3 py-1 mb-3">
+                        <div class="small text-muted mb-1">{{ nota.fecha }}</div>
+                        <div>{{ nota.comentario }}</div>
+                    </div>
+                {% else %}
+                    <p class="text-muted small mb-0">No hay notas técnicas registradas para este ticket.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Columna derecha: estado del ticket -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3">
+                <h6 class="mb-0 fw-bold"><i class="bi bi-sliders me-1"></i> Estado del ticket</h6>
+            </div>
+            <div class="card-body">
+                <p class="small text-muted mb-2">Estado actual:</p>
+                <div class="mb-3">
+                    {% if ticket.estado == 'Pendiente' %}
+                        <span class="badge rounded-pill bg-danger fs-6">Pendiente</span>
+                    {% elif ticket.estado == 'En revisión' %}
+                        <span class="badge rounded-pill bg-warning text-dark fs-6">En revisión</span>
+                    {% else %}
+                        <span class="badge rounded-pill bg-success fs-6">Resuelto</span>
+                    {% endif %}
+                </div>
+
+                {% if session['user_rol'] == 'soporte' %}
+                    <form method="POST" action="{{ url_for('actualizar_estado', ticket_id=ticket.id) }}">
+                        <label class="form-label small fw-semibold">Actualizar a:</label>
+                        <select name="estado" class="form-select mb-3">
+                            <option value="Pendiente" {% if ticket.estado == 'Pendiente' %}selected{% endif %}>Pendiente</option>
+                            <option value="En revisión" {% if ticket.estado == 'En revisión' %}selected{% endif %}>En revisión</option>
+                            <option value="Resuelto" {% if ticket.estado == 'Resuelto' %}selected{% endif %}>Resuelto</option>
+                        </select>
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="bi bi-check2-circle me-1"></i> Guardar estado
+                        </button>
+                    </form>
+                {% else %}
+                    <p class="small text-muted border-top pt-3 mb-0">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Solo el personal de Soporte TI puede actualizar el estado de este ticket.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

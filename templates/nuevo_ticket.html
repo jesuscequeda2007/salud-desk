@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-7">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0">Reportar Nueva Falla</h4>
+            <a href="{{ url_for('index') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i> Volver
+            </a>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('nuevo_ticket') }}">
+
+                    <!-- Botón / Switch para reportar en nombre de otro -->
+                    <div class="d-flex justify-content-between align-items-center bg-light rounded p-3 mb-3 border">
+                        <div>
+                            <div class="fw-semibold small">¿La falla es de otra persona?</div>
+                            <small class="text-muted">Activa esta opción para asignar otro solicitante o área</small>
+                        </div>
+                        <div class="form-check form-switch m-0">
+                            <input class="form-check-input" type="checkbox" role="switch" id="switchOtro" name="para_otro">
+                            <label class="form-check-label small fw-semibold" for="switchOtro">Otro solicitante</label>
+                        </div>
+                    </div>
+
+                    <!-- Solicitante y Área (en gris y bloqueados por defecto) -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Solicitante</label>
+                            <select name="usuario_id" id="selectUsuario" class="form-select bg-light" disabled required>
+                                {% for u in usuarios %}
+                                    <option value="{{ u.id }}"
+                                            data-area="{{ u.area_id }}"
+                                            {% if u.id == session['user_id'] %}selected{% endif %}>
+                                        {{ u.nombre_completo }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Área</label>
+                            <select name="area_id" id="selectArea" class="form-select bg-light" disabled required>
+                                {% for area in areas %}
+                                    <option value="{{ area.id }}"
+                                            {% if area.id == session['user_area_id'] %}selected{% endif %}>
+                                        {{ area.nombre }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold small">Título del incidente</label>
+                            <input type="text" name="titulo" class="form-control" placeholder="Ej: Impresora no responde" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">Prioridad</label>
+                            <select name="prioridad" class="form-select" required>
+                                <option value="Baja">Baja</option>
+                                <option value="Media" selected>Media</option>
+                                <option value="Alta">Alta</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold small">Descripción del problema</label>
+                        <textarea name="descripcion" rows="4" class="form-control" placeholder="Describe qué ocurre y desde cuándo..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                        <i class="bi bi-send me-1"></i> Enviar Ticket
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const switchOtro = document.getElementById("switchOtro");
+    const selectUsuario = document.getElementById("selectUsuario");
+    const selectArea = document.getElementById("selectArea");
+
+    const userIdActual = "{{ session['user_id'] }}";
+    const areaIdActual = "{{ session['user_area_id'] }}";
+
+    switchOtro.addEventListener("change", function () {
+        if (this.checked) {
+            // Desbloquear y quitar fondo gris
+            selectUsuario.disabled = false;
+            selectArea.disabled = false;
+            selectUsuario.classList.remove("bg-light");
+            selectArea.classList.remove("bg-light");
+        } else {
+            // Volver al usuario y área actual en gris
+            selectUsuario.value = userIdActual;
+            selectArea.value = areaIdActual;
+            selectUsuario.disabled = true;
+            selectArea.disabled = true;
+            selectUsuario.classList.add("bg-light");
+            selectArea.classList.add("bg-light");
+        }
+    });
+
+    // Al elegir otro solicitante, seleccionar su área automáticamente
+    selectUsuario.addEventListener("change", function () {
+        const option = this.options[this.selectedIndex];
+        const areaDelUsuario = option.getAttribute("data-area");
+        if (areaDelUsuario) {
+            selectArea.value = areaDelUsuario;
+        }
+    });
+</script>
+{% endblock %}

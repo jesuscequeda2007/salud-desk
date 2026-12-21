@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="mb-0 fw-bold">Usuarios Registrados</h3>
+        <small class="text-muted">Personal con acceso a SaludDesk TI</small>
+    </div>
+    <a href="{{ url_for('index') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> Volver al panel
+    </a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>Nombre</th>
+                    <th>Correo</th>
+                    <th>Área</th>
+                    <th>Rol</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in usuarios %}
+                <tr>
+                    <td class="text-muted fw-semibold">#{{ u.id }}</td>
+                    <td class="fw-semibold">{{ u.nombre }}</td>
+                    <td>{{ u.correo }}</td>
+                    <td>{{ u.area_nombre }}</td>
+                    <td>
+                        {% if u.rol == 'soporte' %}
+                            <span class="badge bg-primary">Soporte TI</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Solicitante</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
