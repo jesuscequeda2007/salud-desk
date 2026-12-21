@@ -104,13 +104,13 @@ SaludDesk/
 
 ## 👤 Usuarios de Prueba
 
-Al ejecutar `database.py` por primera vez se crean los siguientes usuarios con la contraseña **`123456`**:
+Al ejecutar `database.py` por primera vez se crean los siguientes usuarios con la contraseña :
 
-| Rol | Correo | Área |
-| :--- | :--- | :--- |
-| **Soporte TI** | `soporte@saluddesk.com` | Sistemas |
-| **Solicitante** | `laura@saluddesk.com` | Recepción |
-| **Solicitante** | `carlos@saluddesk.com` | Ecografía |
+| Rol | Correo | Área | Contraseña |
+| :--- | :--- | :--- | :--- |
+| **Soporte TI** | `soporte@saluddesk.com` | Sistemas | soporte26 |
+| **Solicitante** | `laura@saluddesk.com` | Recepción | laura2026 |
+| **Solicitante** | `carlos@saluddesk.com` | Ecografía | carlos2026 |
 
 ---
 
